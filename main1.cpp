@@ -6,11 +6,6 @@
 #include <ctime>      // time (checking if one year has passed)
 
 using namespace std;
-
-// =================================================================
-//                          DATA TYPES
-// =================================================================
-
 // Information about ONE grocery item
 struct GroceryItem {
     string name;          // e.g. "Rice"

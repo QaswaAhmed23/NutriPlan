@@ -1,25 +1,38 @@
-#include <iostream>   
-#include <fstream>    
-#include <string>     
-#include <iomanip>    // setw, setprecision, fixed (neat tables)
-#include <cmath>      
-#include <ctime>     
 
+#include <iostream>
+#include <fstream>
+#include <string>
+#include <iomanip>
+#include <cmath>
+#include <ctime>
+ 
 using namespace std;
-// Information about ONE grocery item
+ 
 struct GroceryItem {
-    string name;          
-    string category;      
-    string unit;           
-    double price;         // price of ONE unit in Rupees
-    double weeklyNeed;    // amount ONE person needs in ONE week
-    
-    double calories;      // calories in ONE unit
-    string allergen;      
-    bool   isMeat;        // true for chicken, beef, fish
-
-    // These are filled in when a list is made
-    bool   allowed;       
-    double buyAmount;     
-    double buyCost;       
+    string name;
+    string category;
+    string unit;
+    double price;
+    double weeklyNeed;
+ 
+    double calories;
+    string allergen;
+    bool   isMeat;
+ 
+    bool   allowed;
+    double multiplier;
+    double buyAmount;
+    double buyCost;
+};
+ 
+struct UserPlan {
+    int    adults;
+    int    children;
+    int    people;
+    double adultEquivalent;
+    int    days;
+    string planName;
+    double budget;
+    double snackCost;
+    double moneyLeft;
 };

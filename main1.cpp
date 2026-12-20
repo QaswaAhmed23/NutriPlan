@@ -95,3 +95,83 @@ GroceryItem items[MAX_ITEMS] = {
     {"IceCream",  "Snacks",     "litre",   600,  0.25,   2000,     "dairy",  false},
     {"Juice",     "Snacks",     "litre",   350,  0.50,    450,     "none",   false}
 };
+int itemCount = NUM_DEFAULT_ITEMS;
+
+string toLowerCase(string word) {
+    int length = word.length();
+    for (int i = 0; i < length; i++) {
+        if (word[i] >= 'A' && word[i] <= 'Z') {
+            word[i] = word[i] + 32;
+        }
+    }
+    return word;
+}
+
+double roundAmount(double amount, string unit) {
+    if (amount <= 0) return 0;
+
+    if (unit == "pack" || unit == "bar" || unit == "bottle" || unit == "loaf") {
+        return ceil(amount);
+    }
+    if (unit == "dozen") {
+        return ceil(amount * 2) / 2;
+    }
+    if (amount < 1) {
+        return ceil(amount * 20 - 0.001) / 20;
+    }
+    if (amount < 5) {
+        return ceil(amount * 4 - 0.001) / 4;
+    }
+    if (amount < 10) {
+        return floor(amount * 2 + 0.5) / 2;
+    }
+    return floor(amount + 0.5);
+}
+
+bool isSnack(int i) {
+    return items[i].category == "Snacks";
+}
+
+// If the input stream is closed (Ctrl+D / Ctrl+Z or end of a file),
+// leave the program instead of looping forever.
+void quitIfInputClosed() {
+    if (cin.eof()) {
+        cout << "\n\n  Input closed. Goodbye!\n\n";
+        exit(0);
+    }
+}
+
+int readInt(string message, int minValue, int maxValue) {
+    int value;
+    while (true) {
+        cout << message;
+        cin >> value;
+        quitIfInputClosed();
+        if (cin.fail() || value < minValue || value > maxValue) {
+            cin.clear();
+            cin.ignore(1000, '\n');
+            cout << "   >> Please enter a number from " << minValue
+                 << " to " << maxValue << ".\n";
+        } else {
+            cin.ignore(1000, '\n');
+            return value;
+        }
+    }
+}
+
+double readDouble(string message, double minValue) {
+    double value;
+    while (true) {
+        cout << message;
+        cin >> value;
+        quitIfInputClosed();
+        if (cin.fail() || value < minValue) {
+            cin.clear();
+            cin.ignore(1000, '\n');
+            cout << "   >> Please enter a number (" << minValue << " or more).\n";
+        } else {
+            cin.ignore(1000, '\n');
+            return value;
+        }
+    }
+}

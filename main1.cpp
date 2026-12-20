@@ -36,6 +36,7 @@ struct UserPlan {
     double snackCost;
     double moneyLeft;
 };
+
 const int    MAX_ITEMS         = 100;
 const int    NUM_DEFAULT_ITEMS = 31;
 const int    NUM_ESSENTIALS    = 12;
@@ -132,8 +133,6 @@ bool isSnack(int i) {
     return items[i].category == "Snacks";
 }
 
-// If the input stream is closed (Ctrl+D / Ctrl+Z or end of a file),
-// leave the program instead of looping forever.
 void quitIfInputClosed() {
     if (cin.eof()) {
         cout << "\n\n  Input closed. Goodbye!\n\n";
@@ -274,3 +273,5 @@ void updateAllRates() {
     }
     saveRates();
 }
+
+

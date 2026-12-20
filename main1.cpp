@@ -355,4 +355,125 @@ void saveCustomItems()
     }
     file.close();
 }
+void loadCustomItems()
+{
+    ifstream file(CUSTOM_FILE);
+    if (!file)
+        return;
+
+    GroceryItem item;
+    while (itemCount < MAX_ITEMS &&
+           file >> item.name >> item.category >> item.unit >> item.price >> item.weeklyNeed >> item.calories >> item.allergen >> item.isMeat)
+    {
+        items[itemCount] = item;
+        itemCount++;
+    }
+    file.close();
+
+    int customCount = itemCount - NUM_DEFAULT_ITEMS;
+    if (customCount > 0)
+    {
+        cout << "\n  Loaded " << customCount << " custom item(s).\n";
+    }
+}
+
+void addCustomItem()
+{
+    printTitle("ADD A CUSTOM ITEM");
+
+    if (itemCount >= MAX_ITEMS)
+    {
+        cout << "  Sorry, the item list is full (" << MAX_ITEMS << " items).\n";
+        return;
+    }
+
+    GroceryItem item;
+
+    item.name = readWord("  Item name (one word, use _ for spaces): ");
+    if (findItem(item.name) != -1)
+    {
+        cout << "  >> That item already exists.\n";
+        return;
+    }
+
+    cout << "\n  Categories:\n";
+    for (int c = 0; c < NUM_CATEGORIES; c++)
+    {
+        cout << "    " << c + 1 << ". " << CATEGORIES[c] << endl;
+    }
+    int c = readInt("  Choose a category: ", 1, NUM_CATEGORIES);
+    item.category = CATEGORIES[c - 1];
+
+    item.unit = readWord("  Unit (e.g. kg, litre, pack, bottle): ");
+    item.price = readDouble("  Price per " + item.unit + ": Rs ", 1);
+
+    if (item.category == "Snacks")
+    {
+        item.weeklyNeed = readDouble("  Average healthy amount for ONE person per week: ", 0.01);
+    }
+    else
+    {
+        item.weeklyNeed = readDouble("  How much does ONE adult use per week? ", 0.01);
+    }
+
+    item.calories = readDouble("  Calories per " + item.unit + " (type 0 if you don't know): ", 0);
+
+    cout << "\n  Does it contain an allergen?\n    0. None\n";
+    for (int a = 0; a < NUM_ALLERGENS; a++)
+    {
+        cout << "    " << a + 1 << ". " << ALLERGENS[a] << endl;
+    }
+    int a = readInt("  Choose: ", 0, NUM_ALLERGENS);
+    if (a == 0)
+        item.allergen = "none";
+    else
+        item.allergen = ALLERGENS[a - 1];
+
+    item.isMeat = false;
+    if (item.category == "Protein")
+    {
+        item.isMeat = askYesNo("  Is it meat or fish?");
+    }
+
+    items[itemCount] = item;
+    itemCount++;
+    saveCustomItems();
+    saveRates();
+    cout << "  " << item.name << " was added to NutriPlan!\n";
+}
+
+void removeCustomItem()
+{
+    printTitle("REMOVE A CUSTOM ITEM");
+
+    int customCount = itemCount - NUM_DEFAULT_ITEMS;
+    if (customCount == 0)
+    {
+        cout << "  You have not added any custom items yet.\n";
+        return;
+    }
+
+    for (int i = NUM_DEFAULT_ITEMS; i < itemCount; i++)
+    {
+        cout << "    " << i - NUM_DEFAULT_ITEMS + 1 << ". " << items[i].name
+             << " (" << items[i].category << ")\n";
+    }
+    int choice = readInt("  Number to remove (0 = cancel): ", 0, customCount);
+    if (choice == 0)
+        return;
+
+    int index = NUM_DEFAULT_ITEMS + choice - 1;
+    string removedName = items[index].name;
+
+    for (int i = index; i < itemCount - 1; i++)
+    {
+        items[i] = items[i + 1];
+    }
+    itemCount--;
+
+    saveCustomItems();
+    saveRates();
+    cout << "  " << removedName << " was removed.\n";
+}
+
 

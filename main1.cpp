@@ -607,3 +607,97 @@ double snackAverage(UserPlan plan, int i)
 {
     return roundAmount(items[i].weeklyNeed * plan.people * plan.days / 7.0, items[i].unit);
 }
+void pickSnacks(UserPlan &plan) {
+    printTitle("STEP 3 of 3 : SNACKS");
+
+    if (!askYesNo("  Do you want to add snacks to your list?")) {
+        return;
+    }
+
+    int snackIndex[MAX_ITEMS];
+    int count = 0;
+    for (int i = 0; i < itemCount; i++) {
+        if (isSnack(i) && items[i].allowed) {
+            snackIndex[count] = i;
+            count++;
+        }
+    }
+    if (count == 0) {
+        cout << "  No snacks match your preferences and allergies.\n";
+        return;
+    }
+
+    bool finished = false;
+    while (!finished) {
+
+        cout << "\n    No.  Snack        Price          Average for you\n";
+        printLine('-', 62);
+        for (int s = 0; s < count; s++) {
+            int i = snackIndex[s];
+            cout << "    " << left << setw(5) << s + 1 << setw(12) << items[i].name
+                 << "Rs " << setw(7) << items[i].price << "/" << setw(7) << items[i].unit
+                 << right << setw(6) << snackAverage(plan, i) << " " << items[i].unit
+                 << endl;
+        }
+        cout << "\n  Pick a snack and how many. Type 0 when done.\n"
+             << "  (Choosing a snack again changes its amount; amount 0 removes it.)\n\n";
+
+        bool tooMuchOfASnack = false;
+
+        while (true) {
+            int choice = readInt("  Snack number (0 = done): ", 0, count);
+            if (choice == 0) break;
+
+            int i = snackIndex[choice - 1];
+            double amount = readDouble("  How many " + items[i].unit + "(s) of "
+                                       + items[i].name + "? ", 0);
+            double newCost = amount * items[i].price;
+            double otherSnacks = plan.snackCost - items[i].buyCost;
+
+            if (otherSnacks + newCost > plan.budget) {
+                cout << "   >> That is more than your whole budget! Try a smaller amount.\n";
+                continue;
+            }
+
+            items[i].buyAmount = amount;
+            items[i].buyCost = newCost;
+            plan.snackCost = otherSnacks + newCost;
+
+            double average = snackAverage(plan, i);
+            if (amount > average) {
+                cout << "   !! WARNING: " << amount << " " << items[i].unit
+                     << " is more than the average of " << average
+                     << " for your household.\n"
+                     << "   !! Too much " << items[i].name << " is not good for your health.\n";
+                tooMuchOfASnack = true;
+            }
+            cout << "   Snacks total so far: Rs " << plan.snackCost << endl;
+        }
+
+        double percent = plan.snackCost / plan.budget * 100;
+        double leftForFood = plan.budget - plan.snackCost;
+
+        cout << endl;
+        printLine('-', 62);
+        cout << "  Snacks cost        : Rs " << plan.snackCost << "  ("
+             << setprecision(0) << percent << "% of your budget)\n" << setprecision(2);
+        cout << "  Left for real food : Rs " << leftForFood << endl;
+        printLine('-', 62);
+
+        bool tooMuchMoney = percent > SNACK_LIMIT_PERCENT;
+        if (tooMuchMoney) {
+            printWarning("You are spending too much on snacks!");
+            cout << "  Snacks should be less than " << setprecision(0) << SNACK_LIMIT_PERCENT
+                 << "% of your budget (about Rs "
+                 << plan.budget * SNACK_LIMIT_PERCENT / 100 << ").\n" << setprecision(2)
+                 << "  The snack money is taken from your grocery budget, so you\n"
+                 << "  may not have enough left for healthy food.\n";
+        }
+
+        if (tooMuchOfASnack || tooMuchMoney) {
+            finished = !askYesNo("\n  Do you want to change your snacks?");
+        } else {
+            finished = true;
+        }
+    }
+}

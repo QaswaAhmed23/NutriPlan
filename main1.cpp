@@ -175,3 +175,102 @@ double readDouble(string message, double minValue) {
         }
     }
 }
+string readWord(string message) {
+    string word;
+    cout << message;
+    cin >> word;
+    quitIfInputClosed();
+    cin.ignore(1000, '\n');
+    return word;
+}
+
+bool askYesNo(string question) {
+    while (true) {
+        string answer = toLowerCase(readWord(question + " (y/n): "));
+        if (answer == "y" || answer == "yes") return true;
+        if (answer == "n" || answer == "no")  return false;
+        cout << "   >> Please type y or n.\n";
+    }
+}
+
+void printLine(char symbol, int length) {
+    for (int i = 0; i < length; i++) {
+        cout << symbol;
+    }
+    cout << endl;
+}
+
+void printTitle(string title) {
+    cout << endl;
+    printLine('=', 62);
+    cout << "   " << title << endl;
+    printLine('=', 62);
+}
+
+void printWarning(string message) {
+    cout << endl;
+    printLine('!', 62);
+    cout << "  WARNING: " << message << endl;
+    printLine('!', 62);
+}
+
+void pressEnterToContinue() {
+    cout << "\nPress Enter to continue...";
+    cin.get();
+    quitIfInputClosed();
+}
+
+int findItem(string name) {
+    for (int i = 0; i < itemCount; i++) {
+        if (toLowerCase(items[i].name) == toLowerCase(name)) {
+            return i;
+        }
+    }
+    return -1;
+}
+
+void saveRates() {
+    ofstream file(RATES_FILE);
+    if (!file) {
+        cout << "   >> Error: could not save " << RATES_FILE << endl;
+        return;
+    }
+    file << time(0) << endl;
+    for (int i = 0; i < itemCount; i++) {
+        file << items[i].name << " " << items[i].price << endl;
+    }
+    file.close();
+    cout << "   Rates saved.\n";
+}
+
+void showRates() {
+    printTitle("ALL ITEMS AND RATES (Rs)");
+    for (int c = 0; c < NUM_CATEGORIES; c++) {
+        cout << "\n  [" << CATEGORIES[c] << "]\n";
+        for (int i = 0; i < itemCount; i++) {
+            if (items[i].category == CATEGORIES[c]) {
+                cout << "     " << left << setw(12) << items[i].name << right
+                     << "Rs " << setw(8) << items[i].price
+                     << "  per " << items[i].unit;
+                if (i >= NUM_DEFAULT_ITEMS) cout << "   (custom)";
+                cout << endl;
+            }
+        }
+    }
+    printLine('-', 62);
+}
+
+void updateAllRates() {
+    printTitle("UPDATE ALL RATES");
+    cout << "Enter the new price of each item (type 0 to keep the old price).\n\n";
+    for (int i = 0; i < itemCount; i++) {
+        cout << "  " << left << setw(10) << items[i].name << right
+             << " per " << setw(6) << items[i].unit
+             << " [now Rs " << items[i].price << "]";
+        double newPrice = readDouble(" : Rs ", 0);
+        if (newPrice > 0) {
+            items[i].price = newPrice;
+        }
+    }
+    saveRates();
+}

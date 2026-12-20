@@ -765,3 +765,78 @@ int printGroceryList(UserPlan plan) {
     cout << "    Budget      : Rs " << setw(10) << plan.budget << endl;
     cout << "    Money left  : Rs " << setw(10) << plan.moneyLeft << endl;
     printLine('-', 62);
+
+    double neededForFull = 0;
+    int leftOut = 0;
+    for (int i = 0; i < itemCount; i++)
+    {
+        if (!items[i].allowed || isSnack(i))
+            continue;
+        double fullAmount = roundAmount(fullNeed(plan, i), items[i].unit);
+        neededForFull = neededForFull + fullAmount * items[i].price;
+        if (items[i].buyAmount == 0)
+            leftOut++;
+    }
+
+    if (leftOut > 0)
+    {
+        cout << "  Note: " << leftOut << " food item(s) didn't fit in your budget.\n";
+    }
+    if (neededForFull + plan.snackCost > plan.budget)
+    {
+        cout << "  For a COMPLETE list you would need about Rs " << setprecision(0)
+             << ceil(neededForFull + plan.snackCost) << setprecision(2) << ".\n";
+    }
+    return count;
+}
+
+void printNutritionSummary(UserPlan plan)
+{
+    printTitle("NUTRITION SUMMARY");
+
+    double totalCalories = 0;
+    double snackCalories = 0;
+    for (int i = 0; i < itemCount; i++)
+    {
+        double cal = items[i].buyAmount * items[i].calories;
+        totalCalories = totalCalories + cal;
+        if (isSnack(i))
+            snackCalories = snackCalories + cal;
+    }
+
+    double perPersonPerDay = totalCalories / (plan.adultEquivalent * plan.days);
+
+    cout << setprecision(0);
+    cout << "  Calories per adult per day: about " << perPersonPerDay << " kcal\n";
+    cout << "  (An average adult needs about 2000 - 2500 kcal per day;\n"
+         << "   children need less, and the program already counts that.)\n\n";
+
+    if (perPersonPerDay < 1500)
+    {
+        cout << "  WARNING: This is too little food. Try increasing the budget.\n";
+    }
+    else if (perPersonPerDay < 1800)
+    {
+        cout << "  This is a little low. Add more rotis, rice or lentils if you can.\n";
+    }
+    else if (perPersonPerDay <= 2800)
+    {
+        cout << "  Good! This is a healthy amount of food.\n";
+    }
+    else
+    {
+        cout << "  This is plenty of food - you may have leftovers.\n";
+    }
+
+    if (totalCalories > 0 && snackCalories > 0)
+    {
+        double snackPercent = snackCalories / totalCalories * 100;
+        cout << "  " << snackPercent << "% of your calories come from snacks.";
+        if (snackPercent > 15)
+        {
+            cout << " That is a lot - try fruit instead!";
+        }
+        cout << endl;
+    }
+    cout << setprecision(2);
+}

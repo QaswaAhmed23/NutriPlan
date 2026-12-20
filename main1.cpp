@@ -475,5 +475,135 @@ void removeCustomItem()
     saveRates();
     cout << "  " << removedName << " was removed.\n";
 }
+void askPlanDetails(UserPlan &plan)
+{
+    printTitle("STEP 1 of 3 : YOUR BUDGET");
 
+    plan.adults = readInt("  Number of adults (12 years and above): ", 0, 100);
+    plan.children = readInt("  Number of children (under 12): ", 0, 100);
+    while (plan.adults + plan.children == 0)
+    {
+        cout << "   >> There must be at least one person.\n";
+        plan.adults = readInt("  Number of adults (12 years and above): ", 1, 100);
+    }
+    plan.people = plan.adults + plan.children;
 
+    plan.adultEquivalent = plan.adults + plan.children * CHILD_FACTOR;
+
+    cout << "\n  1. Weekly plan\n  2. Monthly plan\n";
+    int choice = readInt("  Choose (1 or 2): ", 1, 2);
+
+    if (choice == 1)
+    {
+        plan.days = 7;
+        plan.planName = "Weekly";
+    }
+    else
+    {
+        plan.days = 30;
+        plan.planName = "Monthly";
+    }
+
+    plan.budget = readDouble("  Your " + plan.planName + " grocery budget: Rs ", 1);
+    plan.snackCost = 0;
+}
+
+void setStaples();
+
+void askPreferences()
+{
+    printTitle("STEP 2 of 3 : PREFERENCES & ALLERGIES");
+
+    for (int i = 0; i < itemCount; i++)
+    {
+        items[i].allowed = true;
+        items[i].multiplier = 1;
+        items[i].buyAmount = 0;
+        items[i].buyCost = 0;
+    }
+
+    if (askYesNo("  Are you vegetarian?"))
+    {
+        for (int i = 0; i < itemCount; i++)
+        {
+            if (items[i].isMeat)
+                items[i].allowed = false;
+        }
+        items[findItem("Lentils")].multiplier = 1.75;
+        items[findItem("Chickpeas")].multiplier = 2.0;
+        items[findItem("Eggs")].multiplier = 1.5;
+    }
+
+    cout << "\n  Allergies:\n";
+    for (int a = 0; a < NUM_ALLERGENS; a++)
+    {
+        if (askYesNo("  - Allergic to " + ALLERGEN_INFO[a] + "?"))
+        {
+            for (int i = 0; i < itemCount; i++)
+            {
+                if (items[i].allergen == ALLERGENS[a])
+                    items[i].allowed = false;
+            }
+        }
+    }
+
+    cout << endl;
+    if (askYesNo("  Any foods you don't like?"))
+    {
+        cout << "\n  Items: ";
+        for (int i = 0; i < itemCount; i++)
+        {
+            if (isSnack(i))
+                continue;
+            cout << items[i].name << " ";
+        }
+        cout << "\n  Type item names one at a time. Type 'done' to finish.\n";
+
+        while (true)
+        {
+            string name = readWord("  Remove: ");
+            if (toLowerCase(name) == "done")
+                break;
+
+            int index = findItem(name);
+            if (index == -1)
+            {
+                cout << "     >> Not found, check the spelling.\n";
+            }
+            else
+            {
+                items[index].allowed = false;
+                cout << "     " << items[index].name << " removed.\n";
+            }
+        }
+    }
+
+    setStaples();
+}
+
+void setStaples()
+{
+    int atta = findItem("Atta");
+    int rice = findItem("Rice");
+
+    cout << "\n  Roti and rice (these decide your atta and rice amounts):\n";
+
+    items[atta].weeklyNeed = 0;
+    if (items[atta].allowed)
+    {
+        int rotis = readInt("  - How many rotis does ONE adult eat per day? (usually 2-4): ", 0, 10);
+        items[atta].weeklyNeed = rotis * ATTA_PER_ROTI * 7;
+    }
+
+    items[rice].weeklyNeed = 0;
+    if (items[rice].allowed)
+    {
+        int plates = readInt("  - How many times a WEEK does ONE adult eat rice? (usually 2-5): ", 0, 21);
+        items[rice].weeklyNeed = plates * RICE_PER_PLATE;
+    }
+}
+
+double snackAverage(UserPlan plan, int i)
+{
+    return roundAmount(items[i].weeklyNeed * plan.people * plan.days / 7.0, items[i].unit);
+}

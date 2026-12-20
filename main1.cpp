@@ -919,3 +919,128 @@ void saveListToFile(UserPlan plan)
 
     cout << "  Shopping list saved to \"" << LIST_FILE << "\".\n";
 }
+void showRecipeLinks()
+{
+    printTitle("RECIPE IDEAS");
+
+    int listIndex[MAX_ITEMS];
+    int count = 0;
+    for (int i = 0; i < itemCount; i++)
+    {
+        if (items[i].buyAmount > 0 && !isSnack(i) && items[i].name != "Tea" && items[i].name != "Sugar" && items[i].name != "Oil")
+        {
+            listIndex[count] = i;
+            count++;
+            cout << "  " << setw(2) << count << ". " << items[i].name << endl;
+        }
+    }
+    if (count == 0)
+    {
+        cout << "  No ingredients to choose from.\n";
+        return;
+    }
+
+    cout << "\n  Choose up to 3 ingredients (type 0 when done).\n";
+    string search = "";
+    int picked = 0;
+    while (picked < 3)
+    {
+        int choice = readInt("  Ingredient number: ", 0, count);
+        if (choice == 0)
+            break;
+        search = search + "+" + toLowerCase(items[listIndex[choice - 1]].name);
+        picked++;
+    }
+    if (picked == 0)
+    {
+        cout << "  No ingredients chosen.\n";
+        return;
+    }
+
+    cout << "\n  Copy one of these links into your browser:\n\n";
+    cout << "  Google    : https://www.google.com/search?q=easy+recipe" << search << endl;
+    cout << "  YouTube   : https://www.youtube.com/results?search_query=recipe" << search << endl;
+    cout << "  Allrecipes: https://www.allrecipes.com/search?q=" << search.substr(1) << endl;
+}
+
+void makeGroceryPlan()
+{
+    UserPlan plan;
+
+    askPlanDetails(plan);
+    askPreferences();
+    pickSnacks(plan);
+    buildGroceryList(plan);
+
+    int itemCount = printGroceryList(plan);
+    if (itemCount == 0)
+    {
+        cout << "\n  Your budget is too low to buy anything. Please try a larger budget.\n";
+        return;
+    }
+
+    printNutritionSummary(plan);
+    printBudgetChart();
+
+    cout << endl;
+    if (askYesNo("  Save this shopping list to a file?"))
+    {
+        saveListToFile(plan);
+    }
+    if (askYesNo("  Would you like recipe links? (optional)"))
+    {
+        showRecipeLinks();
+    }
+}
+
+int main()
+{
+    cout << fixed << setprecision(2);
+
+    printLine('*', 62);
+    cout << "\n"
+         << "        _   _       _        _ ____  _\n"
+         << "       | \\ | |_   _| |_ _ __(_)  _ \\| | __ _ _ __\n"
+         << "       |  \\| | | | | __| '__| | |_) | |/ _` | '_ \\\n"
+         << "       | |\\  | |_| | |_| |  | |  __/| | (_| | | | |\n"
+         << "       |_| \\_|\\__,_|\\__|_|  |_|_|   |_|\\__,_|_| |_|\n\n"
+         << "          Eat well. Spend smart. Plan ahead.\n\n";
+    printLine('*', 62);
+
+    loadCustomItems();
+    loadRates();
+
+    int choice = 0;
+    while (choice != 7)
+    {
+        printTitle("MAIN MENU");
+        cout << "   1. Make a grocery plan\n"
+             << "   2. View items and rates\n"
+             << "   3. Update the rate of one item\n"
+             << "   4. Update all rates\n"
+             << "   5. Add a custom item\n"
+             << "   6. Remove a custom item\n"
+             << "   7. Exit\n";
+        printLine('-', 62);
+        choice = readInt("   Enter your choice (1-7): ", 1, 7);
+
+        if (choice == 1)
+            makeGroceryPlan();
+        else if (choice == 2)
+            showRates();
+        else if (choice == 3)
+            updateOneRate();
+        else if (choice == 4)
+            updateAllRates();
+        else if (choice == 5)
+            addCustomItem();
+        else if (choice == 6)
+            removeCustomItem();
+
+        if (choice != 7)
+            pressEnterToContinue();
+    }
+
+    cout << "\n  Thank you for using NutriPlan. Stay healthy!\n\n";
+    return 0;
+}

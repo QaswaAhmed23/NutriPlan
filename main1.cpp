@@ -273,5 +273,86 @@ void updateAllRates() {
     }
     saveRates();
 }
+void updateOneRate()
+{
+    printTitle("UPDATE ONE RATE");
+    int index = findItem(readWord("Enter item name (e.g. Rice): "));
+    if (index == -1)
+    {
+        cout << "   >> Item not found. Use 'View items and rates' to see the names.\n";
+        return;
+    }
+    cout << "Current price of " << items[index].name << ": Rs "
+         << items[index].price << " per " << items[index].unit << endl;
+    items[index].price = readDouble("New price: Rs ", 1);
+    saveRates();
+}
 
+void loadRates()
+{
+    ifstream file(RATES_FILE);
+
+    if (!file)
+    {
+        cout << "\nWelcome! This looks like your first time using NutriPlan.\n";
+        if (askYesNo("Do you want to enter today's grocery rates now?"))
+        {
+            updateAllRates();
+        }
+        else
+        {
+            cout << "   Using the built-in example rates.\n";
+            saveRates();
+        }
+        return;
+    }
+
+    long long savedTime;
+    file >> savedTime;
+
+    string name;
+    double price;
+    while (file >> name >> price)
+    {
+        int index = findItem(name);
+        if (index != -1)
+        {
+            items[index].price = price;
+        }
+    }
+    file.close();
+
+    long long now = time(0);
+    long long daysOld = (now - savedTime) / (24 * 60 * 60);
+
+    if (now - savedTime >= ONE_YEAR)
+    {
+        cout << "\n  *** Your rates are " << daysOld << " days old! ***\n";
+        cout << "  A year has passed, so prices have likely changed.\n";
+        cout << "  Please enter the new rates.\n";
+        updateAllRates();
+    }
+    else
+    {
+        cout << "\n  Rates loaded (last updated " << daysOld << " day(s) ago).\n";
+    }
+}
+
+void saveCustomItems()
+{
+    ofstream file(CUSTOM_FILE);
+    if (!file)
+    {
+        cout << "   >> Error: could not save " << CUSTOM_FILE << endl;
+        return;
+    }
+    for (int i = NUM_DEFAULT_ITEMS; i < itemCount; i++)
+    {
+        file << items[i].name << " " << items[i].category << " "
+             << items[i].unit << " " << items[i].price << " "
+             << items[i].weeklyNeed << " " << items[i].calories << " "
+             << items[i].allergen << " " << items[i].isMeat << endl;
+    }
+    file.close();
+}
 

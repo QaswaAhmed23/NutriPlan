@@ -701,3 +701,67 @@ void pickSnacks(UserPlan &plan) {
         }
     }
 }
+double fullNeed(UserPlan plan, int i) {
+    return items[i].weeklyNeed * items[i].multiplier
+           * plan.adultEquivalent * plan.days / 7.0;
+}
+
+void buyPortion(UserPlan &plan, int i, double fraction) {
+    if (!items[i].allowed || isSnack(i)) return;
+
+    double target      = roundAmount(fullNeed(plan, i) * fraction, items[i].unit);
+    double extraAmount = target - items[i].buyAmount;
+    double extraCost   = extraAmount * items[i].price;
+
+    if (extraAmount > 0 && extraCost <= plan.moneyLeft) {
+        items[i].buyAmount = target;
+        items[i].buyCost   = items[i].buyCost + extraCost;
+        plan.moneyLeft     = plan.moneyLeft - extraCost;
+    }
+}
+
+void buildGroceryList(UserPlan &plan) {
+    plan.moneyLeft = plan.budget - plan.snackCost;
+
+    for (int i = 0; i < NUM_ESSENTIALS; i++)         buyPortion(plan, i, 0.5);
+    for (int i = 0; i < NUM_ESSENTIALS; i++)         buyPortion(plan, i, 1.0);
+    for (int i = NUM_ESSENTIALS; i < itemCount; i++) buyPortion(plan, i, 0.5);
+    for (int i = NUM_ESSENTIALS; i < itemCount; i++) buyPortion(plan, i, 1.0);
+}
+
+int printGroceryList(UserPlan plan) {
+    printTitle("YOUR " + plan.planName + " GROCERY LIST  -  "
+               + to_string(plan.adults) + " adult(s), "
+               + to_string(plan.children) + " child(ren)");
+
+    int count = 0;
+    double total = 0;
+
+    for (int c = 0; c < NUM_CATEGORIES; c++) {
+        bool headingPrinted = false;
+
+        for (int i = 0; i < itemCount; i++) {
+            if (items[i].category != CATEGORIES[c] || items[i].buyAmount == 0) continue;
+
+            if (!headingPrinted) {
+                cout << "\n  [" << CATEGORIES[c] << "]\n";
+                headingPrinted = true;
+            }
+            cout << "    " << left << setw(14) << items[i].name
+                 << right << setw(7) << items[i].buyAmount << " "
+                 << left << setw(7) << items[i].unit << right
+                 << "Rs " << setw(9) << items[i].buyCost << endl;
+            total = total + items[i].buyCost;
+            count++;
+        }
+    }
+
+    cout << endl;
+    printLine('-', 62);
+    cout << "    Food        : Rs " << setw(10) << total - plan.snackCost << endl;
+    cout << "    Snacks      : Rs " << setw(10) << plan.snackCost
+         << "   (taken from the budget first)\n";
+    cout << "    Total cost  : Rs " << setw(10) << total << endl;
+    cout << "    Budget      : Rs " << setw(10) << plan.budget << endl;
+    cout << "    Money left  : Rs " << setw(10) << plan.moneyLeft << endl;
+    printLine('-', 62);

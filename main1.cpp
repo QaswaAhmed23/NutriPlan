@@ -840,3 +840,82 @@ void printNutritionSummary(UserPlan plan)
     }
     cout << setprecision(2);
 }
+
+void printBudgetChart()
+{
+    printTitle("WHERE YOUR MONEY GOES");
+
+    double total = 0;
+    for (int i = 0; i < itemCount; i++)
+    {
+        total = total + items[i].buyCost;
+    }
+    if (total == 0)
+        return;
+
+    cout << setprecision(0);
+    for (int c = 0; c < NUM_CATEGORIES; c++)
+    {
+        double categoryCost = 0;
+        for (int i = 0; i < itemCount; i++)
+        {
+            if (items[i].category == CATEGORIES[c])
+            {
+                categoryCost = categoryCost + items[i].buyCost;
+            }
+        }
+
+        double percent = categoryCost / total * 100;
+        int bars = percent / 2;
+
+        cout << "  " << left << setw(11) << CATEGORIES[c] << right
+             << setw(5) << percent << "%  ";
+        for (int b = 0; b < bars; b++)
+            cout << '#';
+        cout << endl;
+    }
+    cout << setprecision(2);
+}
+
+void saveListToFile(UserPlan plan)
+{
+    ofstream file(LIST_FILE);
+    if (!file)
+    {
+        cout << "   >> Error: could not create " << LIST_FILE << endl;
+        return;
+    }
+
+    file << "NUTRIPLAN SHOPPING LIST (" << plan.planName << ", "
+         << plan.adults << " adults, " << plan.children << " children)\n";
+    file << "==================================================\n";
+    file << fixed << setprecision(2);
+
+    double total = 0;
+    for (int c = 0; c < NUM_CATEGORIES; c++)
+    {
+        bool headingWritten = false;
+        for (int i = 0; i < itemCount; i++)
+        {
+            if (items[i].category == CATEGORIES[c] && items[i].buyAmount > 0)
+            {
+                if (!headingWritten)
+                {
+                    file << "\n"
+                         << CATEGORIES[c] << ":\n";
+                    headingWritten = true;
+                }
+                file << "  [ ] " << left << setw(14) << items[i].name
+                     << right << setw(7) << items[i].buyAmount << " "
+                     << left << setw(7) << items[i].unit << right
+                     << "Rs " << setw(9) << items[i].buyCost << "\n";
+                total = total + items[i].buyCost;
+            }
+        }
+    }
+    file << "\n==================================================\n";
+    file << "Estimated total: Rs " << total << endl;
+    file.close();
+
+    cout << "  Shopping list saved to \"" << LIST_FILE << "\".\n";
+}
